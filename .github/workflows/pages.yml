@@ -1,0 +1,29 @@
+name: Publish VERTIQ STUDIO
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack verified static build
+        run: |
+          unzip -q vertiq-pages-build.zip -d public-site
+          for page in index.html basic/index.html landing/index.html business/index.html commerce/index.html pro/index.html; do
+            test -s "public-site/$page"
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+      - uses: actions/deploy-pages@v4
